@@ -1,8 +1,30 @@
 @import "tailwindcss";
+@import "maplibre-gl/dist/maplibre-gl.css";
 
 @theme {
-  --font-sans: "Pretendard", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --color-primary-1: #003478;
+  --color-primary-2: #062864;
+  --color-primary-3: #0a3a8f;
+  --color-secondary-1: #246beb;
+  --color-secondary-4: #9ec0f5;
+  --color-secondary-5: #eef4fc;
+  --color-secondary-6: #edf2f8;
+  --color-secondary-8: #c6d6eb;
+  --color-teal-node: #34cdb3;
+  --font-pretendard: "Pretendard", "Noto Sans KR", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+:root {
+  --ccop-navy: #003478;
+  --ccop-navy-deep: #062864;
+  --ccop-blue: #246beb;
+  --ccop-blue-soft: #eef4fc;
+  --ccop-border: #d1d4da;
+  --ccop-border-light: #e5e7eb;
+  --ccop-surface: #f5f6f9;
+  --ccop-text: #1f242d;
+  --ccop-text-muted: #5a6270;
 }
 
 @layer base {
@@ -12,9 +34,12 @@
     height: 100%;
     width: 100%;
     margin: 0;
-    font-family: var(--font-sans);
+    padding: 0;
+    font-family: var(--font-pretendard);
+    color: var(--ccop-text);
+    background-color: var(--ccop-surface);
     -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
+    overflow: hidden;
   }
 }
 
@@ -22,10 +47,260 @@
   font-variant-numeric: tabular-nums;
 }
 
-@keyframes activityFadeIn {
+/* Custom sleek checkbox matching reference */
+.ccop-checkbox {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 16px;
+  height: 16px;
+  border: 1.5px solid #b5bcc8;
+  border-radius: 3px;
+  background-color: #ffffff;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: background-color 140ms ease, border-color 140ms ease;
+}
+
+.ccop-checkbox:checked {
+  background-color: #062864;
+  border-color: #062864;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 12 10' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1.5 5.2L4.5 8.2L10.5 1.8' stroke='white' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-size: 10px 10px;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+
+.ccop-checkbox:focus-visible {
+  outline: 2px solid #246beb;
+  outline-offset: 2px;
+}
+
+/* Timelapse range input styling */
+.tl-range-input {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 6px;
+  border-radius: 999px;
+  background: transparent;
+  cursor: pointer;
+  position: relative;
+  z-index: 2;
+  margin: 0;
+}
+
+.tl-range-input:focus-visible {
+  outline: none;
+}
+
+.tl-range-input::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 999px;
+  background: linear-gradient(
+    to right,
+    #062864 0%,
+    #062864 calc(var(--progress, 1) * 100%),
+    #d5dae3 calc(var(--progress, 1) * 100%),
+    #d5dae3 100%
+  );
+}
+
+.tl-range-input::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 999px;
+  background: #062864;
+  border: 2.5px solid #ffffff;
+  box-shadow: 0 1px 4px rgba(6, 40, 100, 0.45);
+  margin-top: -5px;
+  transition: transform 120ms ease;
+}
+
+.tl-range-input::-webkit-slider-thumb:hover {
+  transform: scale(1.18);
+}
+
+.tl-range-input::-moz-range-track {
+  height: 4px;
+  border-radius: 999px;
+  background: #d5dae3;
+}
+
+.tl-range-input::-moz-range-progress {
+  height: 4px;
+  border-radius: 999px;
+  background: #062864;
+}
+
+.tl-range-input::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border-radius: 999px;
+  background: #062864;
+  border: 2.5px solid #ffffff;
+  box-shadow: 0 1px 4px rgba(6, 40, 100, 0.45);
+}
+
+/* Dual-handle range slider for numeric histograms & timelapse range lock */
+.dual-range-input {
+  -webkit-appearance: none;
+  appearance: none;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  background: transparent;
+  pointer-events: none;
+}
+
+.dual-range-input:focus-visible {
+  outline: none;
+}
+
+.dual-range-input::-webkit-slider-runnable-track {
+  height: 4px;
+  background: transparent;
+}
+
+.dual-range-input::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  pointer-events: auto;
+  cursor: ew-resize;
+  width: 13px;
+  height: 13px;
+  border-radius: 999px;
+  background: #062864;
+  border: 2px solid #ffffff;
+  box-shadow: 0 1px 4px rgba(6, 40, 100, 0.45);
+  margin-top: -4.5px;
+  transition: transform 110ms ease;
+}
+
+.dual-range-input::-webkit-slider-thumb:hover {
+  transform: scale(1.18);
+  background: #246beb;
+}
+
+.dual-range-input::-moz-range-track {
+  height: 4px;
+  background: transparent;
+}
+
+.dual-range-input::-moz-range-thumb {
+  pointer-events: auto;
+  cursor: ew-resize;
+  width: 13px;
+  height: 13px;
+  border-radius: 999px;
+  background: #062864;
+  border: 2px solid #ffffff;
+  box-shadow: 0 1px 4px rgba(6, 40, 100, 0.45);
+}
+
+/* MapLibre marker customization */
+.evt-marker-btn {
+  position: relative;
+  width: 30px;
+  height: 30px;
+  border-radius: 999px;
+  border: 2px solid #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #ffffff;
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(0, 28, 70, 0.35);
+  transition: transform 160ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 160ms ease, background-color 160ms ease;
+}
+
+.evt-marker-btn:hover {
+  transform: scale(1.16);
+  z-index: 30;
+}
+
+.evt-marker-btn--general {
+  background-color: #246beb;
+}
+
+.evt-marker-btn--voip {
+  background-color: #c2410c;
+}
+
+.evt-marker-btn--active {
+  transform: scale(1.26);
+  box-shadow: 0 0 0 4px rgba(36, 107, 235, 0.32), 0 4px 12px rgba(6, 40, 100, 0.42);
+  z-index: 40;
+}
+
+.evt-marker-btn--voip.evt-marker-btn--active {
+  box-shadow: 0 0 0 4px rgba(194, 65, 12, 0.32), 0 4px 12px rgba(124, 45, 18, 0.42);
+}
+
+.evt-marker-btn--selected {
+  outline: 2.5px solid #062864;
+  outline-offset: 2px;
+  z-index: 35;
+}
+
+.evt-marker-count {
+  position: absolute;
+  top: -6px;
+  right: -7px;
+  min-width: 17px;
+  height: 17px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background-color: #062864;
+  color: #ffffff;
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 17px;
+  text-align: center;
+  border: 1.5px solid #ffffff;
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes marker-ripple {
+  0% {
+    transform: scale(1);
+    opacity: 0.78;
+  }
+  100% {
+    transform: scale(2.85);
+    opacity: 0;
+  }
+}
+
+.evt-marker-ripple {
+  position: absolute;
+  inset: -2px;
+  border-radius: 999px;
+  pointer-events: none;
+  animation: marker-ripple 1.5s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+
+.evt-marker-ripple--general {
+  border: 2.5px solid #246beb;
+  background-color: rgba(36, 107, 235, 0.22);
+}
+
+.evt-marker-ripple--voip {
+  border: 2.5px solid #c2410c;
+  background-color: rgba(194, 65, 12, 0.24);
+}
+
+/* Smooth slide-in animation for active call entry */
+@keyframes call-entry-in {
   from {
     opacity: 0;
-    transform: translateY(8px);
+    transform: translateY(-8px);
   }
   to {
     opacity: 1;
@@ -33,14 +308,61 @@
   }
 }
 
-.animate-activity-in {
-  animation-name: activityFadeIn;
-  animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
-  animation-fill-mode: both;
+.animate-call-entry {
+  animation: call-entry-in 240ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* MapLibre control polish */
+.maplibregl-ctrl-bottom-left {
+  left: 12px !important;
+  bottom: 12px !important;
+}
+
+.maplibregl-ctrl-group {
+  border-radius: 5px !important;
+  border: 1px solid #d1d4da !important;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1) !important;
+  overflow: hidden;
+}
+
+.maplibregl-ctrl-scale {
+  border-color: #374151 !important;
+  background-color: rgba(255, 255, 255, 0.86) !important;
+  font-family: var(--font-mono) !important;
+  font-size: 10px !important;
+  color: #1f2937 !important;
+  border-radius: 2px;
+}
+
+.maplibregl-ctrl-attrib {
+  font-size: 10px !important;
+  background-color: rgba(255, 255, 255, 0.8) !important;
+}
+
+/* Subtle custom scrollbar for drawer & panels */
+.ccop-scroll::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.ccop-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.ccop-scroll::-webkit-scrollbar-thumb {
+  background: #cbd2dd;
+  border-radius: 999px;
+}
+
+.ccop-scroll::-webkit-scrollbar-thumb:hover {
+  background: #9aa5b6;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .animate-activity-in {
+  .evt-marker-ripple {
+    animation: none;
+  }
+  .animate-call-entry {
     animation: none;
   }
 }

@@ -1,6 +1,6 @@
 {
-  "name": "CCOP 사이버범죄 공간 분석 및 시각화",
-  "description": "경찰청 사이버범죄 수사를 지원하기 위한 위치 정보 기반 공간 분석(버퍼·그리드 밀도·히트맵·클러스터링), 시간대별 이동 경로 타임랩스 및 사건·거래 상세 내역 연동 프로토타입입니다.",
+  "name": "Cyber Cop Analysis Tool",
+  "description": "통화회신자료(CSV) 기반 공간 시각화, 타임랩스 재생 및 실시간 통화 행위 분석 워크벤치",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }
